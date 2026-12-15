@@ -23,7 +23,7 @@ bmc ec2find nginx --json     # Same search, output as JSON array
    - **Stop/start** — same flow as `bmc ec2stopstart` using the instance's profile
    - **Exit** — leave without acting
 
-The MFA check is run for the selected instance's profile before an action. After stop/start the instance list is refreshed so you can perform further actions. Connect replaces the `bmc` process with the SSH or SSM session, so `bmc` exits when that session ends.
+Before an action, the selected instance's profile is activated internally with the same flow as `bmc profsel -p <profile>`: the profile is looked up, the MFA check is run, and `AWS_PROFILE` is set for the action. After stop/start the instance list is refreshed so you can perform further actions. Connect replaces the `bmc` process with the SSH or SSM session, so `bmc` exits when that session ends.
 
 The search is a case-insensitive substring match on: instance ID, name, private IP, public IP, and profile name.
 
