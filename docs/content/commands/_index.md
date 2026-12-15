@@ -11,7 +11,7 @@ description: "All bmc commands with usage and examples"
 | [ec2](/commands/ec2/) | Unified EC2 command — pick instance, choose action |
 | [ec2ls](/commands/ec2ls/) | List EC2 instances as table, plain text or JSON |
 | [ec2connect](/commands/ec2connect/) | Connect via SSH or SSM Session Manager |
-| [ec2find](/commands/ec2find/) | Find instances across all profiles in a group |
+| [ec2find](/commands/ec2find/) | Find instances across all profiles in a group and act on them |
 | [ec2stopstart](/commands/ec2stopstart/) | Stop or start an instance |
 | [ec2scheduler](/commands/ec2scheduler/) | Toggle the InstanceScheduler tag |
 | [ecsconnect](/commands/ecsconnect/) | Interactive shell into an ECS container |

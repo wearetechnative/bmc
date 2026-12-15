@@ -20,7 +20,7 @@ See [installation docs](https://bmc.technative.cloud/installation/) for Nix flak
 
 - **`bmc profsel`** — Interactively select an AWS profile and export it to your shell
 - **`bmc ec2`** — List, connect (SSH/SSM), start/stop EC2 instances
-- **`bmc ec2find`** — Find instances across all profiles in an account group
+- **`bmc ec2find`** — Find instances across all profiles in an account group, then connect or start/stop the selected instance
 - **`bmc console`** — Open the AWS console for any profile in Firefox or Chrome
 - **`bmc ecsconnect`** — Interactive shell into an ECS container
 

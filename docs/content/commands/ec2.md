@@ -33,6 +33,6 @@ After selecting an instance, a menu appears:
 
 - [ec2ls](/commands/ec2ls/) — list instances as a table or JSON
 - [ec2connect](/commands/ec2connect/) — connect directly without the action menu
-- [ec2find](/commands/ec2find/) — search across all profiles in a group
+- [ec2find](/commands/ec2find/) — search across all profiles in a group and connect or start/stop the selected instance
 - [ec2stopstart](/commands/ec2stopstart/) — stop or start without the full menu
 - [ec2scheduler](/commands/ec2scheduler/) — toggle the scheduler tag directly
