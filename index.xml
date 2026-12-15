@@ -199,8 +199,15 @@
 &lt;li>You select an AWS account group from an interactive picker&lt;/li>
 &lt;li>BMC queries all profiles in that group in parallel&lt;/li>
 &lt;li>Results matching your search string are shown&lt;/li>
+&lt;li>You select an instance and choose an action:
+&lt;ul>
+&lt;li>&lt;strong>Connect&lt;/strong> — same flow as &lt;code>bmc ec2connect&lt;/code> (state check, auto-start, SSM/SSH choice) using the instance&amp;rsquo;s profile&lt;/li>
+&lt;li>&lt;strong>Stop/start&lt;/strong> — same flow as &lt;code>bmc ec2stopstart&lt;/code> using the instance&amp;rsquo;s profile&lt;/li>
+&lt;li>&lt;strong>Exit&lt;/strong> — leave without acting&lt;/li>
+&lt;/ul>
+&lt;/li>
 &lt;/ol>
-&lt;p>The search is a case-insensitive substring match on: instance ID, name, private IP, public IP, and profile name.&lt;/p></description></item><item><title>ec2stopstart</title><link>https://bmc.technative.cloud/commands/ec2stopstart/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://bmc.technative.cloud/commands/ec2stopstart/</guid><description>&lt;p>&lt;code>bmc ec2stopstart&lt;/code> stops or starts an EC2 instance interactively.&lt;/p>
+&lt;p>Before an action, the selected instance&amp;rsquo;s profile is activated internally with the same flow as &lt;code>bmc profsel -p &amp;lt;profile&amp;gt;&lt;/code>: the profile is looked up, the MFA check is run, and &lt;code>AWS_PROFILE&lt;/code> is set for the action. After stop/start the instance list is refreshed so you can perform further actions. Connect replaces the &lt;code>bmc&lt;/code> process with the SSH or SSM session, so &lt;code>bmc&lt;/code> exits when that session ends.&lt;/p></description></item><item><title>ec2stopstart</title><link>https://bmc.technative.cloud/commands/ec2stopstart/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://bmc.technative.cloud/commands/ec2stopstart/</guid><description>&lt;p>&lt;code>bmc ec2stopstart&lt;/code> stops or starts an EC2 instance interactively.&lt;/p>
 &lt;h2 id="usage" class="relative group">Usage &lt;span class="absolute top-0 w-6 transition-opacity opacity-0 -start-6 not-prose group-hover:opacity-100">&lt;a class="group-hover:text-primary-300 dark:group-hover:text-neutral-700" style="text-decoration-line: none !important;" href="#usage" aria-label="Anchor">#&lt;/a>&lt;/span>&lt;/h2>&lt;div class="highlight">&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;">&lt;code class="language-bash" data-lang="bash">&lt;span style="display:flex;">&lt;span>bmc ec2stopstart &lt;span style="color:#75715e"># Pick instance → stop or start&lt;/span>
 &lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;p>In the instance picker you can start typing to filter by instance ID, name, or IP.&lt;/p>
 &lt;p>BMC shows the current state of the selected instance and offers the appropriate action (Stop or Start). For hibernate-enabled instances, Stop also offers a hibernate option.&lt;/p></description></item><item><title>ec2scheduler</title><link>https://bmc.technative.cloud/commands/ec2scheduler/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://bmc.technative.cloud/commands/ec2scheduler/</guid><description>&lt;p>&lt;code>bmc ec2scheduler&lt;/code> enables or disables the AWS Instance Scheduler tag on an EC2 instance.&lt;/p>
