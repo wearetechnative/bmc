@@ -90,6 +90,25 @@ func runEC2Connect(cmd *cobra.Command, args []string) error {
 		}
 	}
 
+	return connectInstanceWithProfile(profile, instanceID, ec2connectUser, ec2connectKey)
+}
+
+// connectMethodFor returns "ssh" when SSH-specific flags were provided,
+// otherwise an empty string to prompt the user for a connection method.
+func connectMethodFor(user, key string) string {
+	if user != "" || key != "" {
+		return "ssh"
+	}
+	return ""
+}
+
+// connectInstanceWithProfile runs the ec2connect flow for an explicit profile.
+func connectInstanceWithProfile(profile, instanceID, user, key string) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
 	// Check instance state
 	state, err := awsops.GetInstanceState(profile, instanceID)
 	if err != nil {
@@ -124,10 +143,8 @@ func runEC2Connect(cmd *cobra.Command, args []string) error {
 	}
 
 	// Choose connection method (skip if -u or known SSH intent)
-	connectionMethod := ""
-	if ec2connectUser != "" || ec2connectKey != "" {
-		connectionMethod = "ssh"
-	} else {
+	connectionMethod := connectMethodFor(user, key)
+	if connectionMethod == "" {
 		method, err := ui.Choose("Connection method", []ui.Item{{Title: "ssm"}, {Title: "ssh"}})
 		if err != nil {
 			return err
@@ -137,19 +154,18 @@ func runEC2Connect(cmd *cobra.Command, args []string) error {
 
 	switch connectionMethod {
 	case "ssh":
-		return connectSSH(instanceID, ec2connectKey)
+		return connectSSH(instanceID, user, key)
 	case "ssm":
 		return connectSSM(instanceID)
 	}
 	return nil
 }
 
-func connectSSH(instanceID, key string) error {
+func connectSSH(instanceID, user, key string) error {
 	if err := prereqs.Check(prereqs.SSH); err != nil {
 		return err
 	}
 
-	user := ec2connectUser
 	if user == "" {
 		shellUsers := []ui.Item{
 			{Title: "root"}, {Title: "ubuntu"}, {Title: "ec2-user"}, {Title: "other"},

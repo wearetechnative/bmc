@@ -46,6 +46,11 @@ func runEC2StopStart(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 
+	return stopStartInstance(profile, instanceID, instances)
+}
+
+// stopStartInstance runs the ec2stopstart flow for an explicit profile and instance.
+func stopStartInstance(profile, instanceID string, instances []awsops.Instance) error {
 	state, err := awsops.GetInstanceState(profile, instanceID)
 	if err != nil {
 		return err

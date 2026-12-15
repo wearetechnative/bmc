@@ -73,6 +73,19 @@ func runMFACheck(p awsconfig.Profile) error {
 	return mfa.EnsureValid(sourceProfile, cfg, os.Stderr)
 }
 
+// runMFACheckForProfile validates the MFA session for the named profile.
+func runMFACheckForProfile(name string) error {
+	profiles, err := awsconfig.LoadProfiles()
+	if err != nil {
+		return err
+	}
+	p, ok := awsconfig.FindProfile(profiles, name)
+	if !ok {
+		return fmt.Errorf("profile %q not found", name)
+	}
+	return runMFACheck(p)
+}
+
 // recentGroups returns the groups of recently-used profiles, in order of most
 // recent use, with duplicates removed. Groups whose profiles no longer exist in
 // the config are silently skipped.

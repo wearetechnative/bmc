@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"strings"
@@ -65,14 +66,7 @@ func runEC2Find(cmd *cobra.Command, args []string) error {
 	fmt.Fprintf(os.Stderr, "Searching for %q across %d profiles...\n", args[0], len(profileNames))
 	allInstances := awsops.ListInstancesForProfiles(profileNames)
 
-	// Filter by search string
-	var matches []awsops.Instance
-	for _, inst := range allInstances {
-		combined := strings.ToLower(inst.InstanceID + inst.Name + inst.PrivateIP + inst.PublicIP + inst.Profile)
-		if strings.Contains(combined, searchString) {
-			matches = append(matches, inst)
-		}
-	}
+	matches := filterInstances(allInstances, searchString)
 
 	if len(matches) == 0 {
 		fmt.Fprintf(os.Stderr, "No instances found matching %q in group %q\n", args[0], selectedGroup)
@@ -108,5 +102,84 @@ func runEC2Find(cmd *cobra.Command, args []string) error {
 		cols = append(cols, "Profile")
 	}
 
-	return ui.ShowTable(cols, awsops.InstanceRows(matches, cols))
+	return runEC2FindActions(matches, cols, args[0], searchString, profileNames)
+}
+
+// filterInstances returns instances matching searchString case-insensitively
+// on ID, name, IPs and profile.
+func filterInstances(instances []awsops.Instance, searchString string) []awsops.Instance {
+	query := strings.ToLower(searchString)
+	var matches []awsops.Instance
+	for _, inst := range instances {
+		combined := strings.ToLower(inst.InstanceID + inst.Name + inst.PrivateIP + inst.PublicIP + inst.Profile)
+		if strings.Contains(combined, query) {
+			matches = append(matches, inst)
+		}
+	}
+	return matches
+}
+
+// findInstanceByID returns the instance with the given ID from instances.
+func findInstanceByID(instances []awsops.Instance, instanceID string) (awsops.Instance, bool) {
+	for _, inst := range instances {
+		if inst.InstanceID == instanceID {
+			return inst, true
+		}
+	}
+	return awsops.Instance{}, false
+}
+
+// runEC2FindActions lets the user select a matching instance and perform
+// actions on it, returning to a refreshed list after stop/start.
+func runEC2FindActions(matches []awsops.Instance, cols []string, searchArg, searchString string, profileNames []string) error {
+	for {
+		if len(matches) == 0 {
+			fmt.Fprintf(os.Stderr, "No instances found matching %q\n", searchArg)
+			return nil
+		}
+
+		instanceID, err := selectInstanceID(matches, cols)
+		if err != nil {
+			return err
+		}
+		if instanceID == "" {
+			return nil
+		}
+
+		inst, ok := findInstanceByID(matches, instanceID)
+		if !ok {
+			continue
+		}
+
+		action, err := ui.Choose(fmt.Sprintf("Action for %s", instanceID), []ui.Item{
+			{Title: "Connect"},
+			{Title: "Stop/start"},
+			{Title: "Exit"},
+		})
+		if err != nil {
+			if errors.Is(err, ui.ErrBack) {
+				continue
+			}
+			return err
+		}
+
+		switch action {
+		case "", "Exit":
+			return nil
+		case "Connect":
+			if err := runMFACheckForProfile(inst.Profile); err != nil {
+				return err
+			}
+			return connectInstanceWithProfile(inst.Profile, instanceID, "", "")
+		case "Stop/start":
+			if err := runMFACheckForProfile(inst.Profile); err != nil {
+				return err
+			}
+			if err := stopStartInstance(inst.Profile, instanceID, matches); err != nil {
+				return err
+			}
+			fmt.Fprintf(os.Stderr, "Refreshing instances...\n")
+			matches = filterInstances(awsops.ListInstancesForProfiles(profileNames), searchString)
+		}
+	}
 }

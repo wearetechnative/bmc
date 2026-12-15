@@ -18,6 +18,12 @@ bmc ec2find nginx --json     # Same search, output as JSON array
 1. You select an AWS account group from an interactive picker
 2. BMC queries all profiles in that group in parallel
 3. Results matching your search string are shown
+4. You select an instance and choose an action:
+   - **Connect** — same flow as `bmc ec2connect` (state check, auto-start, SSM/SSH choice) using the instance's profile
+   - **Stop/start** — same flow as `bmc ec2stopstart` using the instance's profile
+   - **Exit** — leave without acting
+
+The MFA check is run for the selected instance's profile before an action. After stop/start the instance list is refreshed so you can perform further actions. Connect replaces the `bmc` process with the SSH or SSM session, so `bmc` exits when that session ends.
 
 The search is a case-insensitive substring match on: instance ID, name, private IP, public IP, and profile name.
 
