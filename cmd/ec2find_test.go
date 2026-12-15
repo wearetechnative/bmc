@@ -85,6 +85,31 @@ func TestConnectMethodFor(t *testing.T) {
 	}
 }
 
+func TestActivateProfileForAction(t *testing.T) {
+	home := t.TempDir()
+	awsDir := filepath.Join(home, ".aws")
+	if err := os.MkdirAll(awsDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	config := "[profile base]\nregion = eu-west-1\n\n[profile target]\nregion = eu-west-1\nsource_profile = base\n"
+	if err := os.WriteFile(filepath.Join(awsDir, "config"), []byte(config), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	t.Setenv("AWS_PROFILE", "")
+
+	if err := activateProfileForAction("target"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := os.Getenv("AWS_PROFILE"); got != "target" {
+		t.Errorf("AWS_PROFILE = %q, want target", got)
+	}
+
+	if err := activateProfileForAction("unknown"); err == nil {
+		t.Fatal("expected error for unknown profile")
+	}
+}
+
 func TestRunMFACheckForProfileUnknownProfile(t *testing.T) {
 	home := t.TempDir()
 	awsDir := filepath.Join(home, ".aws")

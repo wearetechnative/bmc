@@ -86,6 +86,24 @@ func runMFACheckForProfile(name string) error {
 	return runMFACheck(p)
 }
 
+// activateProfileForAction mirrors `bmc profsel -p <name>` for the current
+// process: verify the profile exists, run its MFA check, and set AWS_PROFILE
+// so child processes (e.g. aws ssm) use the selected profile.
+func activateProfileForAction(name string) error {
+	profiles, err := awsconfig.LoadProfiles()
+	if err != nil {
+		return err
+	}
+	p, ok := awsconfig.FindProfile(profiles, name)
+	if !ok {
+		return fmt.Errorf("profile %q not found", name)
+	}
+	if err := runMFACheck(p); err != nil {
+		return err
+	}
+	return os.Setenv("AWS_PROFILE", name)
+}
+
 // recentGroups returns the groups of recently-used profiles, in order of most
 // recent use, with duplicates removed. Groups whose profiles no longer exist in
 // the config are silently skipped.

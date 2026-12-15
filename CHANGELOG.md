@@ -5,7 +5,7 @@
 ### Added
 - **`ec2find` action menu**: `bmc ec2find` search results are now selectable, with **Connect** and **Stop/start** actions for the chosen instance
   - Connect follows the `ec2connect` flow and stop/start follows the `ec2stopstart` flow, both using the selected instance's own profile
-  - MFA is checked for the selected profile before an action, and the list refreshes after stop/start so multiple actions can be performed
+  - Before an action the selected instance's profile is activated internally like `bmc profsel -p <profile>` (MFA check and `AWS_PROFILE` set for the action), and the list refreshes after stop/start so multiple actions can be performed
   - `--json` output is unchanged
 
 ## [0.9.0] - 06 nov 2026

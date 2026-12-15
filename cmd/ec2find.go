@@ -167,12 +167,12 @@ func runEC2FindActions(matches []awsops.Instance, cols []string, searchArg, sear
 		case "", "Exit":
 			return nil
 		case "Connect":
-			if err := runMFACheckForProfile(inst.Profile); err != nil {
+			if err := activateProfileForAction(inst.Profile); err != nil {
 				return err
 			}
 			return connectInstanceWithProfile(inst.Profile, instanceID, "", "")
 		case "Stop/start":
-			if err := runMFACheckForProfile(inst.Profile); err != nil {
+			if err := activateProfileForAction(inst.Profile); err != nil {
 				return err
 			}
 			if err := stopStartInstance(inst.Profile, instanceID, matches); err != nil {
