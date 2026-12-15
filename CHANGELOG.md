@@ -2,6 +2,8 @@
 
 ## NEXT VERSION
 
+## [0.10.0] - 15 dec 2026
+
 ### Added
 - **`ec2find` action menu**: `bmc ec2find` search results are now selectable, with **Connect** and **Stop/start** actions for the chosen instance
   - Connect follows the `ec2connect` flow and stop/start follows the `ec2stopstart` flow, both using the selected instance's own profile
