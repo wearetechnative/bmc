@@ -2,6 +2,8 @@
 
 ## NEXT VERSION
 
+## [0.10.1] - 15 dec 2026
+
 ### Fixed
 - **Vendored KaTeX updated to 0.18.2**: addresses the prototype pollution advisory in the documentation theme's KaTeX dependency
 
